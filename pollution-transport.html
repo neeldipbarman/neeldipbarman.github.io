@@ -174,6 +174,7 @@
       // of the non-zero population instead and let the top clip.
       var vals = [], k, arr, key;
       for (key in EDGAR.seasons) {
+        if (key === "annual") continue;
         arr = EDGAR.seasons[key];
         for (k = 0; k < arr.length; k += 3) if (arr[k] > 0) vals.push(arr[k]);
       }
@@ -209,6 +210,11 @@
 
   // Analytic 10 m wind (m/s) per season — fallback when no ERA5 file is present
   function windAnalytic(season, lon, lat, out) {
+    if (season === "annual") {
+      var su = 0, sv = 0, tmp = [0, 0];
+      ["premonsoon", "monsoon", "postmonsoon", "winter"].forEach(function (k) { windAnalytic(k, lon, lat, tmp); su += tmp[0]; sv += tmp[1]; });
+      out[0] = su / 4; out[1] = sv / 4; return;
+    }
     var u = 0, v = 0;
     if (season === "premonsoon") {
       u = 5.2 + 3.4 * g(lat, 29, 7) - 1.2 * g(lat, 12, 6);
@@ -368,6 +374,32 @@
     return MASK[j * MSK_W + i] === 1;
   }
   var season = "premonsoon";
+
+  // ?mode=annual shows the annual mean: wind and emissions averaged over the
+  // four seasons, with no season buttons. Without it, the season-wise view.
+  var ANNUAL = /[?&]mode=annual(&|$)/.test(location.search);
+  var SIDS = ["premonsoon", "monsoon", "postmonsoon", "winter"];
+  function meanOf(arrs) {
+    var n = arrs[0].length, out = new Array(n), i, k, t;
+    for (i = 0; i < n; i++) { t = 0; for (k = 0; k < arrs.length; k++) t += arrs[k][i]; out[i] = t / arrs.length; }
+    return out;
+  }
+  if (ANNUAL) {
+    if (ERA5 && SIDS.every(function (k) { return ERA5.seasons[k]; })) {
+      ERA5.seasons.annual = { u: meanOf(SIDS.map(function (k) { return ERA5.seasons[k].u; })),
+                              v: meanOf(SIDS.map(function (k) { return ERA5.seasons[k].v; })) };
+    }
+    if (EDGAR && SIDS.every(function (k) { return EDGAR.seasons[k]; })) {
+      EDGAR.seasons.annual = meanOf(SIDS.map(function (k) { return EDGAR.seasons[k]; }));
+    }
+    SEASONS.push({ id: "annual", label: "ANNUAL", title: "Annual mean",
+      desc: "Wind and emissions averaged over all four seasons: the flow an annual air-quality standard sees.",
+      emit: SIDS.reduce(function (a, k) { return a + SEASONS.filter(function (q) { return q.id === k; })[0].emit; }, 0) / 4 });
+    season = "annual";
+    document.getElementById("season-title").textContent = "Annual mean";
+    document.getElementById("season-desc").textContent = SEASONS[SEASONS.length - 1].desc;
+  }
+  (function () { var k = document.querySelector("#caption .k"); if (k) k.textContent = ANNUAL ? "Annual average \u00b7 PM2.5 emissions" : "Season-wise \u00b7 PM2.5 emissions"; })();
   var particles = [], N = 0, raf = null;
   var uv = [0, 0];
 
@@ -593,7 +625,7 @@
     if (lg) lg.textContent = "EDGAR PM2.5 \u00b7 log";
   }
 
-  var tabs = document.getElementById("seasons");  SEASONS.forEach(function (s) {
+  var tabs = document.getElementById("seasons");  (ANNUAL ? [] : SEASONS).forEach(function (s) {
     var b = document.createElement("button");
     b.type = "button";
     b.textContent = s.label;

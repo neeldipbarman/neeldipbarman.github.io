@@ -151,15 +151,20 @@
           <h2 style="font-family: 'Source Serif 4',serif; font-weight: 700; font-size: clamp(28px,4.2vw,50px); line-height: 1.05; letter-spacing: -0.02em; margin: 0; max-width: 20ch; font-style: normal">Seasonal surface flow over India's emission field</h2>
         </div>
         <div style="max-width:34ch">
-          <p style="font-size: 15px; line-height: 1.6; color: rgba(25,27,31,0.66); margin: 0">Near-surface streamlines advected over gridded PM<span style="font-size:0.75em;vertical-align:-0.15em">2.5</span> emission density. Switch seasons to see the monsoon reversal reshape the flow.</p>
+          <p style="font-size: 15px; line-height: 1.6; color: rgba(25,27,31,0.66); margin: 0">Near-surface streamlines advected over gridded PM<span style="font-size:0.75em;vertical-align:-0.15em">2.5</span> emission density. Left: the annual mean. Right: switch seasons to see the monsoon reversal reshape the flow.</p>
           <div style="margin-top:18px;padding-left:14px;border-left:3px solid #B4581C">
             <p style="font-family:'Source Serif 4',serif;font-weight:600;font-size:clamp(17px,1.6vw,20px);line-height:1.35;color:var(--ink);margin:0">Seasonal flow across political boundaries (states) in India necessitates airshed approaches for air quality management</p>
           </div>
         </div>
       </div>
     </div>
-    <div style="width:100%;height:clamp(620px,74vh,780px);border-top:1px solid rgba(25,27,31,0.14);border-bottom:1px solid rgba(25,27,31,0.14)">
-      <iframe src="./pollution-transport.html?v=f188b43e" title="Seasonal surface flow over India's PM2.5 emission field" loading="lazy" style="width:100%;height:100%;border:0;display:block"></iframe>
+    <div class="r-2" style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(25,27,31,0.14);border-top:1px solid rgba(25,27,31,0.14);border-bottom:1px solid rgba(25,27,31,0.14)">
+      <div style="height:clamp(560px,72vh,760px);background:#E9ECE7">
+        <iframe src="./pollution-transport.html?mode=annual&v=221aee06" title="Annual-mean surface flow over India's PM2.5 emission field" loading="lazy" style="width:100%;height:100%;border:0;display:block"></iframe>
+      </div>
+      <div style="height:clamp(560px,72vh,760px);background:#E9ECE7">
+        <iframe src="./pollution-transport.html?v=221aee06" title="Season-wise surface flow over India's PM2.5 emission field" loading="lazy" style="width:100%;height:100%;border:0;display:block"></iframe>
+      </div>
     </div>
     <div style="max-width:1200px;margin:0 auto;padding:18px clamp(20px,5vw,64px) clamp(32px,4vw,48px);font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.6;color:rgba(25,27,31,0.72);display:flex;flex-wrap:wrap;gap:8px 28px">
       <span>Geometry: Natural Earth</span>
