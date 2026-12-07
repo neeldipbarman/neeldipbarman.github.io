@@ -124,11 +124,11 @@
   <div style="border-top:1px solid rgba(25,27,31,0.10);border-bottom:1px solid rgba(25,27,31,0.10)">
     <div class="r-stats" style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:0 clamp(20px,5vw,64px)">
       <div style="padding:26px 0;border-right:1px solid rgba(25,27,31,0.08)">
-        <div style="font-family:'Source Serif 4',serif;font-weight:700;font-size:40px;line-height:1;letter-spacing:-0.02em">110</div>
+        <div style="font-family:'Source Serif 4',serif;font-weight:700;font-size:40px;line-height:1;letter-spacing:-0.02em" id="stat-citations">110</div>
         <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:8px">Citations</div>
       </div>
       <div style="padding:26px 0 26px 24px;border-right:1px solid rgba(25,27,31,0.08)">
-        <div style="font-family:'Source Serif 4',serif;font-weight:700;font-size:40px;line-height:1;letter-spacing:-0.02em">4</div>
+        <div style="font-family:'Source Serif 4',serif;font-weight:700;font-size:40px;line-height:1;letter-spacing:-0.02em" id="stat-hindex">4</div>
         <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:8px">h-index</div>
       </div>
       <div style="padding:26px 0 26px 24px;border-right:1px solid rgba(25,27,31,0.08)">
@@ -649,6 +649,20 @@
     }).catch(() => {});
   }
   loadViews();
+})();
+</script>
+<script>
+/* Citations and h-index from stats.json, refreshed weekly from Google Scholar
+   by .github/workflows/update-scholar.yml. Keeps the built-in numbers if the
+   file can't be read. */
+(function () {
+  if (!window.fetch) return;
+  fetch('stats.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j) return;
+    var c = document.getElementById('stat-citations'), h = document.getElementById('stat-hindex');
+    if (c && j.citations > 0) c.textContent = j.citations;
+    if (h && j.h_index > 0) h.textContent = j.h_index;
+  }).catch(function () {});
 })();
 </script>
 </body>
